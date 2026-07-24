@@ -21,3 +21,10 @@ export function listServices(): Promise<ServiceStatus[]> {
 export function listChecks(id: number, hours = 24, limit = 100): Promise<Check[]> {
   return request<Check[]>(`/services/${id}/checks?hours=${hours}&limit=${limit}`)
 }
+
+export function createService(name: string, url: string): Promise<ServiceStatus> {
+  return request<ServiceStatus>('/services', {
+    method: 'POST',
+    body: JSON.stringify({ name, url }),
+  })
+}

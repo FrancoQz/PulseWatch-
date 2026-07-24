@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { listChecks, listServices } from './api'
+import AddService from './AddService'
 import ServiceRow from './ServiceRow'
 import type { Check, ServiceStatus } from './types'
 import './styles.css'
@@ -18,8 +19,6 @@ export default function App() {
       const data = await listServices()
       setServices(data)
 
-      // Pedimos el historial de todos los servicios en paralelo.
-      // Si uno falla, lo dejamos vacío en vez de tumbar toda la carga.
       const entries = await Promise.all(
         data.map(async (s) => {
           try {
@@ -88,9 +87,11 @@ export default function App() {
 
       {!error && !loading && services.length === 0 && (
         <p className="notice">
-          Todavía no hay servicios cargados. Agregá uno con POST /api/services.
+          Todavía no hay servicios cargados. Agregá uno a continuación.
         </p>
       )}
+
+      <AddService onAdded={load} />
 
       <div className="roster">
         {services.map((s) => (
