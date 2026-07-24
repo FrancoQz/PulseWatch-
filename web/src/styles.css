@@ -157,22 +157,41 @@ body {
   color: var(--ink-soft);
 }
 
-.gauge {
-  width: 7rem;
-  height: 0.35rem;
-  background: var(--line);
-  border-radius: 2px;
-  overflow: hidden;
+/* ---------- pulse strip (historial de chequeos) ---------- */
+.pulse {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 1.9rem;
 }
 
-.gauge i {
-  display: block;
+.tick {
+  width: 3px;
+  height: 30%;
+  border-radius: 1px;
+  background: var(--line);
+  transition: height 120ms ease;
+}
+
+.tick[data-state='up'] {
   height: 100%;
   background: var(--up);
 }
 
-.gauge[data-degraded='true'] i {
+.tick[data-state='down'] {
+  height: 100%;
   background: var(--down);
+}
+
+.tick[data-state='empty'] {
+  height: 22%;
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tick {
+    transition: none;
+  }
 }
 
 .notice {
@@ -197,7 +216,7 @@ body {
     grid-column: 1 / -1;
     justify-content: space-between;
   }
-  .gauge {
-    width: 5rem;
+  .tick:nth-child(-n + 22) {
+    display: none;
   }
 }

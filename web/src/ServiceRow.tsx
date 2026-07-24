@@ -1,7 +1,9 @@
-import type { ServiceStatus } from './types'
+import PulseStrip from './PulseStrip'
+import type { Check, ServiceStatus } from './types'
 
 interface Props {
   service: ServiceStatus
+  checks: Check[]
 }
 
 function stateOf(isUp: boolean | null): 'up' | 'down' | 'unknown' {
@@ -9,7 +11,7 @@ function stateOf(isUp: boolean | null): 'up' | 'down' | 'unknown' {
   return isUp ? 'up' : 'down'
 }
 
-export default function ServiceRow({ service }: Props) {
+export default function ServiceRow({ service, checks }: Props) {
   const state = stateOf(service.is_up)
   const hasData = service.checks_24h > 0
 
@@ -40,9 +42,7 @@ export default function ServiceRow({ service }: Props) {
           <small>uptime 24h</small>
         </div>
 
-        <div className="gauge" data-degraded={service.uptime_24h < 99}>
-          <i style={{ width: `${hasData ? service.uptime_24h : 0}%` }} />
-        </div>
+        <PulseStrip checks={checks} />
       </div>
     </article>
   )

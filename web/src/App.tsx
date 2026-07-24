@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
-import { listServices } from './api'
+import { listChecks, listServices } from './api'
 import ServiceRow from './ServiceRow'
-import type { ServiceStatus } from './types'
+import type { Check, ServiceStatus } from './types'
 import './styles.css'
 
 const REFRESH_MS = 15_000
 
 export default function App() {
   const [services, setServices] = useState<ServiceStatus[]>([])
+  const [history, setHistory] = useState<Record<number, Check[]>>({})
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null)
@@ -16,6 +17,20 @@ export default function App() {
     try {
       const data = await listServices()
       setServices(data)
+
+      // Pedimos el historial de todos los servicios en paralelo.
+      // Si uno falla, lo dejamos vacío en vez de tumbar toda la carga.
+      const entries = await Promise.all(
+        data.map(async (s) => {
+          try {
+            return [s.id, await listChecks(s.id, 24, 40)] as const
+          } catch {
+            return [s.id, [] as Check[]] as const
+          }
+        }),
+      )
+      setHistory(Object.fromEntries(entries))
+
       setUpdatedAt(new Date())
       setError(null)
     } catch (e) {
@@ -79,7 +94,7 @@ export default function App() {
 
       <div className="roster">
         {services.map((s) => (
-          <ServiceRow key={s.id} service={s} />
+          <ServiceRow key={s.id} service={s} checks={history[s.id] ?? []} />
         ))}
       </div>
     </div>
