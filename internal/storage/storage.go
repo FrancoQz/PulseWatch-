@@ -3,10 +3,12 @@ package storage
 import (
 	"context"
 	"fmt"
-
 	"github.com/jackc/pgx/v5/pgxpool"
+	"errors"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
+var ErrDuplicateService = errors.New("servicio duplicado")
 // Storage envuelve el pool de conexiones a la base.
 type Storage struct {
 	pool *pgxpool.Pool
@@ -71,6 +73,10 @@ func (s *Storage) CreateService(ctx context.Context, name, url string) (Service,
 		 RETURNING id, name, url`,
 		name, url).Scan(&svc.ID, &svc.Name, &svc.URL)
 	if err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+			return Service{}, ErrDuplicateService
+		}
 		return Service{}, fmt.Errorf("creando service: %w", err)
 	}
 	return svc, nil

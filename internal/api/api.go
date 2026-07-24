@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
-
+	"errors"
 	"github.com/FrancoQz/PulseWatch/internal/storage"
 )
 
@@ -122,6 +122,10 @@ func (s *Server) handleCreateService(w http.ResponseWriter, r *http.Request) {
 
 	svc, err := s.store.CreateService(r.Context(), req.Name, req.URL)
 	if err != nil {
+		if errors.Is(err, storage.ErrDuplicateService) {
+			writeError(w, http.StatusConflict, "ya existe un servicio con esa URL")
+			return
+		}
 		log.Printf("creando servicio: %v", err)
 		writeError(w, http.StatusInternalServerError, "error interno")
 		return
