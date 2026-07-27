@@ -1,3 +1,5 @@
+CREATE EXTENSION IF NOT EXISTS timescaledb;
+
 -- Servicios que vamos a monitorear
 CREATE TABLE services (
     id          SERIAL PRIMARY KEY,

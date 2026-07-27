@@ -10,6 +10,47 @@ services:
       - "5432:5432"
     volumes:
       - pulsewatch_data:/var/lib/postgresql/data
+      # Las migraciones se aplican solas la primera vez que arranca la base.
+      - ./migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pulsewatch"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.go
+      args:
+        TARGET: api
+    environment:
+      DATABASE_URL: postgres://pulsewatch:pulsewatch_dev@db:5432/pulsewatch
+      API_ADDR: ":8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  checker:
+    build:
+      context: .
+      dockerfile: Dockerfile.go
+      args:
+        TARGET: checker
+    environment:
+      DATABASE_URL: postgres://pulsewatch:pulsewatch_dev@db:5432/pulsewatch
+      CHECK_INTERVAL: "60s"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./web
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
 
 volumes:
   pulsewatch_data:
