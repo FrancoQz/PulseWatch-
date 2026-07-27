@@ -22,6 +22,12 @@ var httpClient = &http.Client{
 	Timeout: 10 * time.Second,
 }
 
+// classify decide si un servicio está up a partir de su status code.
+// Los 2xx y 3xx cuentan como up: el servidor respondió. Los 4xx/5xx no.
+func classify(statusCode int) bool {
+	return statusCode >= 200 && statusCode < 400
+}
+
 func check(ctx context.Context, svc storage.Service) storage.Check {
 	start := time.Now()
 
@@ -50,7 +56,7 @@ func check(ctx context.Context, svc storage.Service) storage.Check {
 		ServiceID:  svc.ID,
 		StatusCode: resp.StatusCode,
 		LatencyMs:  int(time.Since(start).Milliseconds()),
-		IsUp:       resp.StatusCode < 400,
+		IsUp:       classify(resp.StatusCode),
 		Error:      "", // No hubo error de red (si dio 404/500, IsUp es false pero el status_code lo explica)
 	}
 }

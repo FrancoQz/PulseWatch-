@@ -21,7 +21,7 @@ services:
   api:
     build:
       context: .
-      dockerfile: Dockerfile.go
+      dockerfile: Dockerfile.backend
       args:
         TARGET: api
     environment:
@@ -34,7 +34,7 @@ services:
   checker:
     build:
       context: .
-      dockerfile: Dockerfile.go
+      dockerfile: Dockerfile.backend
       args:
         TARGET: checker
     environment:
