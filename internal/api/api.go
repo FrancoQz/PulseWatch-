@@ -2,14 +2,14 @@ package api
 
 import (
 	"encoding/json"
+	"errors"
+	"github.com/FrancoQz/PulseWatch/internal/storage"
 	"log"
 	"net/http"
 	"net/url"
 	"strconv"
 	"strings"
 	"time"
-	"errors"
-	"github.com/FrancoQz/PulseWatch/internal/storage"
 )
 
 // Server agrupa las dependencias de la API y su router.

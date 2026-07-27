@@ -2,13 +2,14 @@ package storage
 
 import (
 	"context"
-	"fmt"
-	"github.com/jackc/pgx/v5/pgxpool"
 	"errors"
+	"fmt"
 	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 var ErrDuplicateService = errors.New("servicio duplicado")
+
 // Storage envuelve el pool de conexiones a la base.
 type Storage struct {
 	pool *pgxpool.Pool
